@@ -41,6 +41,7 @@ public static class UsersModule
 
         services.AddScoped<IValidator<StartEmailSignInCommand>, StartEmailSignInValidator>();
         services.AddScoped<IValidator<CompleteEmailSignInCommand>, CompleteEmailSignInValidator>();
+        services.AddScoped<IValidator<CompleteOnboardingCommand>, CompleteOnboardingValidator>();
 
         return builder;
     }
@@ -49,6 +50,7 @@ public static class UsersModule
     {
         endpoints.MapStartEmailSignInEndpoint();
         endpoints.MapCompleteEmailSignInEndpoint();
+        endpoints.MapCompleteOnboardingEndpoint();
 
         return endpoints;
     }

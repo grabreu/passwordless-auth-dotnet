@@ -57,6 +57,7 @@ public static class StartEmailSignInEndpoint
         return endpoints
             .MapPost("/auth/sign-in/email/start", HandleAsync)
             .WithName("StartEmailSignIn")
+            .WithTags("Authentication")
             .WithSummary("Start Email Sign-In")
             .WithDescription("Starts the email sign-in process by sending a sign-in code to the user's email address.")
             .Produces(StatusCodes.Status202Accepted)

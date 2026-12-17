@@ -1,5 +1,9 @@
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
-using Microsoft.OpenApi;
+using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.Tokens;
+using Sandbox.Api.OpenApi;
+using Sandbox.Users;
 using Scalar.AspNetCore;
 using Serilog;
 using Serilog.Events;
@@ -14,23 +18,35 @@ public static class DependencyInjection
         {
             services.AddOpenApi(options =>
             {
-                options.AddDocumentTransformer((document, context, cancellationToken) =>
-                {
-                    document.Info = new OpenApiInfo
-                    {
-                        Title = "Sandbox API",
-                        Version = "v1",
-                        Description = "Spike: passwordless authentication in .NET with an e-mail code and Google sign-in.",
-                        Contact = new OpenApiContact
-                        {
-                            Name = "Gabriel Abreu",
-                            Url = new Uri("https://grabreu.dev")
-                        }
-                    };
-
-                    return Task.CompletedTask;
-                });
+                options.AddDocumentTransformer<DocumentInfoTransformer>();
+                options.AddDocumentTransformer<BearerSecuritySchemeTransformer>();
+                options.AddOperationTransformer<BearerSecurityRequirementTransformer>();
             });
+
+            return services;
+        }
+
+        public IServiceCollection AddJwtBearerAuthentication()
+        {
+            services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
+
+            services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
+                .Configure<IOptions<JwtOptions>>((bearer, options) =>
+                {
+                    var jwt = options.Value;
+
+                    bearer.MapInboundClaims = false;
+                    bearer.TokenValidationParameters = new TokenValidationParameters
+                    {
+                        ValidIssuer = jwt.Issuer,
+                        ValidAudience = jwt.Audience,
+                        IssuerSigningKey = jwt.CreateSecurityKey(),
+                        ValidAlgorithms = [SecurityAlgorithms.HmacSha256],
+                        ClockSkew = TimeSpan.FromSeconds(30),
+                    };
+                });
+
+            services.AddAuthorization();
 
             return services;
         }
