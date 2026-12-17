@@ -1,19 +1,22 @@
 <Solution>
-  <Folder Name="/Email Module/">
-    <Project Path="src/Sandbox.Email/Sandbox.Email.csproj" />
-    <Project Path="tests/Sandbox.Email.Tests/Sandbox.Email.Tests.csproj" />
-  </Folder>
-  <Folder Name="/Users Module/">
-    <Project Path="src/Sandbox.Users.Contracts/Sandbox.Users.Contracts.csproj" />
-    <Project Path="src/Sandbox.Users/Sandbox.Users.csproj" />
-    <Project Path="tests/Sandbox.Users.Tests/Sandbox.Users.Tests.csproj" />
-  </Folder>
-  <Folder Name="/_Host/">
-    <Project Path="src/Sandbox.Api/Sandbox.Api.csproj" />
-    <Project Path="tests/Sandbox.Api.Tests/Sandbox.Api.Tests.csproj" />
-  </Folder>
-  <Folder Name="/__Solution Items/">
+  <Folder Name="/Solution Items/">
     <File Path="Directory.Build.props" />
     <File Path="Directory.Packages.props" />
+  </Folder>
+  <Folder Name="/src/" />
+  <Folder Name="/src/Email Module/">
+    <Project Path="src/Sandbox.Email/Sandbox.Email.csproj" />
+  </Folder>
+  <Folder Name="/src/Users Module/">
+    <Project Path="src/Sandbox.Users.Contracts/Sandbox.Users.Contracts.csproj" />
+    <Project Path="src/Sandbox.Users/Sandbox.Users.csproj" />
+  </Folder>
+  <Folder Name="/src/_Host/">
+    <Project Path="src/Sandbox.Api/Sandbox.Api.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Sandbox.ComponentTests/Sandbox.ComponentTests.csproj" Id="1982d46f-b526-425d-b256-a3663bb4f380" />
+    <Project Path="tests/Sandbox.SubcutaneousTests/Sandbox.SubcutaneousTests.csproj" Id="b86cf71c-4e7a-4ece-9296-4d2c2d32fbde" />
+    <Project Path="tests/Sandbox.UnitTests/Sandbox.UnitTests.csproj" Id="820dfe26-3d12-4d41-a66e-4fa90c33d444" />
   </Folder>
 </Solution>

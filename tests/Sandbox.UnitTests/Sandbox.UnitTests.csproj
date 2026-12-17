@@ -11,11 +11,17 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="NSubstitute" />
     <PackageReference Include="xunit.v3.mtp-v2" />
   </ItemGroup>
 
   <ItemGroup>
     <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Sandbox.Email\Sandbox.Email.csproj" />
+    <ProjectReference Include="..\..\src\Sandbox.Users\Sandbox.Users.csproj" />
   </ItemGroup>
 
 </Project>
