@@ -1,3 +1,4 @@
+using FluentValidation;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
@@ -6,7 +7,9 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Sandbox.Users.Domain;
+using Sandbox.Users.Features;
 using Sandbox.Users.Persistence;
+using Sandbox.Users.Services;
 
 namespace Sandbox.Users;
 
@@ -14,22 +17,39 @@ public static class UsersModule
 {
     public static IHostApplicationBuilder AddUsersModule(this IHostApplicationBuilder builder)
     {
-        builder.Services.AddDbContext<UsersDbContext>(options => options.UseSqlServer(
-            builder.Configuration.GetConnectionString("SqlServer"),
+        var services = builder.Services;
+        var connectionString = builder.Configuration.GetConnectionString("SqlServer");
+
+        services.AddDbContext<UsersDbContext>(options => options.UseSqlServer(
+            connectionString,
             sql => sql
                 .MigrationsHistoryTable(HistoryRepository.DefaultTableName, UsersDbContext.Schema)
                 .EnableRetryOnFailure()));
 
-        builder.Services
+        services
             .AddIdentityCore<ApplicationUser>(options => options.User.RequireUniqueEmail = true)
             .AddEntityFrameworkStores<UsersDbContext>()
             .AddDefaultTokenProviders();
+
+        services
+            .AddOptions<JwtOptions>()
+            .BindConfiguration(JwtOptions.SectionName)
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+
+        services.AddSingleton<ITokenService, TokenService>();
+
+        services.AddScoped<IValidator<StartEmailSignInCommand>, StartEmailSignInValidator>();
+        services.AddScoped<IValidator<CompleteEmailSignInCommand>, CompleteEmailSignInValidator>();
 
         return builder;
     }
 
     public static IEndpointRouteBuilder MapUsersModule(this IEndpointRouteBuilder endpoints)
     {
+        endpoints.MapStartEmailSignInEndpoint();
+        endpoints.MapCompleteEmailSignInEndpoint();
+
         return endpoints;
     }
 

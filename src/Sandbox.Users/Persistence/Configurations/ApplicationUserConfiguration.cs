@@ -4,7 +4,7 @@ using Sandbox.Users.Domain;
 
 namespace Sandbox.Users.Persistence.Configurations;
 
-internal sealed class ApplicationUserConfiguration : IEntityTypeConfiguration<ApplicationUser>
+public sealed class ApplicationUserConfiguration : IEntityTypeConfiguration<ApplicationUser>
 {
     public void Configure(EntityTypeBuilder<ApplicationUser> builder)
     {
