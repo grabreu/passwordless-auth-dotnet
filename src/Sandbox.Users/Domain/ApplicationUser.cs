@@ -4,6 +4,7 @@ namespace Sandbox.Users.Domain;
 
 public sealed class ApplicationUser : IdentityUser<Guid>
 {
+    public const int MaxEmailLength = 256;
     public const int MaxDisplayNameLength = 50;
 
     public string? DisplayName { get; set; }

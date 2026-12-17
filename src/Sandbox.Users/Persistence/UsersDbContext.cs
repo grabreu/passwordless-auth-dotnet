@@ -5,7 +5,7 @@ using Sandbox.Users.Persistence.Configurations;
 
 namespace Sandbox.Users.Persistence;
 
-internal sealed class UsersDbContext(DbContextOptions<UsersDbContext> options) : IdentityUserContext<ApplicationUser, Guid>(options)
+public sealed class UsersDbContext(DbContextOptions<UsersDbContext> options) : IdentityUserContext<ApplicationUser, Guid>(options)
 {
     public const string Schema = "users";
 

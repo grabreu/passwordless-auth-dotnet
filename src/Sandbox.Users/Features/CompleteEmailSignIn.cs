@@ -1,0 +1,80 @@
+using Desfecho;
+using FluentValidation;
+using Mediator;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Routing;
+using Sandbox.Users.Domain;
+using Sandbox.Users.Services;
+
+namespace Sandbox.Users.Features;
+
+public record CompleteEmailSignInCommand(string Email, string Code) : ICommand<Result<TokenDto>>;
+
+public class CompleteEmailSignInValidator : AbstractValidator<CompleteEmailSignInCommand>
+{
+    public CompleteEmailSignInValidator()
+    {
+        RuleFor(x => x.Email)
+            .NotEmpty()
+            .MaximumLength(ApplicationUser.MaxEmailLength)
+            .EmailAddress();
+
+        RuleFor(x => x.Code)
+            .NotEmpty()
+            .Matches(@"^\d{6}$");
+    }
+}
+
+public class CompleteEmailSignInHandler(UserManager<ApplicationUser> userManager, ITokenService tokenService) : ICommandHandler<CompleteEmailSignInCommand, Result<TokenDto>>
+{
+    public async ValueTask<Result<TokenDto>> Handle(CompleteEmailSignInCommand command, CancellationToken cancellationToken)
+    {
+        var user = await userManager.FindByEmailAsync(command.Email);
+
+        if (user is null || await userManager.IsLockedOutAsync(user))
+        {
+            return Result.Unauthorized("The code is invalid or has expired. Request a new code and try again. If you have tried several times, wait a few minutes first.");
+        }
+
+        if (!await userManager.VerifyUserTokenAsync(user, TokenOptions.DefaultEmailProvider, StartEmailSignInHandler.Purpose, command.Code))
+        {
+            await userManager.AccessFailedAsync(user);
+
+            return Result.Unauthorized("The code is invalid or has expired. Request a new code and try again. If you have tried several times, wait a few minutes first.");
+        }
+
+        await userManager.ResetAccessFailedCountAsync(user);
+
+        user.EmailConfirmed = true;
+
+        await userManager.UpdateSecurityStampAsync(user);
+
+        return tokenService.GenerateToken(user);
+    }
+}
+
+public static class CompleteEmailSignInEndpoint
+{
+    public static RouteHandlerBuilder MapCompleteEmailSignInEndpoint(this IEndpointRouteBuilder endpoints)
+    {
+        return endpoints
+            .MapPost("/auth/sign-in/email/complete", HandleAsync)
+            .WithName("CompleteEmailSignIn")
+            .WithSummary("Complete Email Sign-In")
+            .WithDescription("Completes the email sign-in process using a verification code.")
+            .Produces<TokenDto>(StatusCodes.Status200OK)
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .AllowAnonymous();
+    }
+
+    private static ValueTask<IResult> HandleAsync(CompleteEmailSignInRequest request, ISender sender, CancellationToken cancellationToken)
+    {
+        var command = new CompleteEmailSignInCommand(request.Email, request.Code);
+        return sender.Send(command, cancellationToken).ToOk();
+    }
+}
+
+public record CompleteEmailSignInRequest(string Email, string Code);

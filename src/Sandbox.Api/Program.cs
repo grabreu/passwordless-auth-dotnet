@@ -16,6 +16,7 @@ builder.Services.AddHealthChecks();
 builder.Services.AddApiDocumentation();
 
 builder.Services.AddDataProtection();
+builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddMediator(options =>
 {
     options.ServiceLifetime = ServiceLifetime.Scoped;
