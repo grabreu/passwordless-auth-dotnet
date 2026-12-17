@@ -5,14 +5,17 @@ Humans: see [README.md](README.md).
 
 ## Project context
 
-Spike: passwordless authentication in .NET with an e-mail code and Google sign-in. It is not deployed, has no infrastructure and is not published.
+Spike: passwordless authentication in .NET. Built so far: Identity with SQL Server and the e-mail sending flow (console only). Planned: e-mail code sign-in and Google sign-in. It is not deployed, has no infrastructure and is not published.
 
-| Path            | What              | Stack    |
-| --------------- | ----------------- | -------- |
-| `docs/adr`      | Decision records  | Markdown |
-| `docs/runbooks` | Manual procedures | Markdown |
-
-TODO: add the code paths when the projects exist.
+| Path                          | What                                | Stack                                      |
+| ----------------------------- | ----------------------------------- | ------------------------------------------ |
+| `src/Sandbox.Api`             | API host                            | ASP.NET Core                               |
+| `src/Sandbox.Users`           | Sign-in and users                   | ASP.NET Core Identity, EF Core, SQL Server |
+| `src/Sandbox.Users.Contracts` | Events other modules may use        | .NET                                       |
+| `src/Sandbox.Email`           | E-mail sending                      | .NET                                       |
+| `tests`                       | One test project per source project | xUnit                                      |
+| `docs/adr`                    | Decision records                    | Markdown                                   |
+| `docs/runbooks`               | Manual procedures                   | Markdown                                   |
 
 ## Before you start
 
@@ -33,7 +36,7 @@ TODO: add the code paths when the projects exist.
 
 ## Verifying changes
 
-TODO: add the checks when there is code.
+Run the checks in the README (`Commands`).
 
 ## Conventions
 
