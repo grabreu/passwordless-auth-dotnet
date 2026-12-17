@@ -5,6 +5,13 @@ using Sandbox.Users.Domain;
 
 namespace Sandbox.Users.Services;
 
+public sealed record TokenDto(string AccessToken);
+
+public interface ITokenService
+{
+    TokenDto GenerateToken(ApplicationUser user);
+}
+
 public sealed class TokenService(IOptions<JwtOptions> options, TimeProvider timeProvider) : ITokenService
 {
     public TokenDto GenerateToken(ApplicationUser user)

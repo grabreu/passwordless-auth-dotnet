@@ -5,7 +5,7 @@ Humans: see [README.md](README.md).
 
 ## Project context
 
-Spike: passwordless authentication in .NET. Built so far: Identity with SQL Server and the e-mail sending flow (console only). Planned: e-mail code sign-in and Google sign-in. It is not deployed, has no infrastructure and is not published.
+Spike: passwordless authentication in .NET. E-mail code sign-in with JWT is built; Google sign-in is planned. It is not deployed, has no infrastructure and is not published.
 
 | Path                          | What                                | Stack                                      |
 | ----------------------------- | ----------------------------------- | ------------------------------------------ |

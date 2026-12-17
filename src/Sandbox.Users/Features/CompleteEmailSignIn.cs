@@ -10,9 +10,9 @@ using Sandbox.Users.Services;
 
 namespace Sandbox.Users.Features;
 
-public record CompleteEmailSignInCommand(string Email, string Code) : ICommand<Result<TokenDto>>;
+public sealed record CompleteEmailSignInCommand(string Email, string Code) : ICommand<Result<TokenDto>>;
 
-public class CompleteEmailSignInValidator : AbstractValidator<CompleteEmailSignInCommand>
+public sealed class CompleteEmailSignInValidator : AbstractValidator<CompleteEmailSignInCommand>
 {
     public CompleteEmailSignInValidator()
     {
@@ -27,7 +27,7 @@ public class CompleteEmailSignInValidator : AbstractValidator<CompleteEmailSignI
     }
 }
 
-public class CompleteEmailSignInHandler(UserManager<ApplicationUser> userManager, ITokenService tokenService) : ICommandHandler<CompleteEmailSignInCommand, Result<TokenDto>>
+public sealed class CompleteEmailSignInHandler(UserManager<ApplicationUser> userManager, ITokenService tokenService) : ICommandHandler<CompleteEmailSignInCommand, Result<TokenDto>>
 {
     public async ValueTask<Result<TokenDto>> Handle(CompleteEmailSignInCommand command, CancellationToken cancellationToken)
     {
@@ -62,6 +62,7 @@ public static class CompleteEmailSignInEndpoint
         return endpoints
             .MapPost("/auth/sign-in/email/complete", HandleAsync)
             .WithName("CompleteEmailSignIn")
+            .WithTags("Authentication")
             .WithSummary("Complete Email Sign-In")
             .WithDescription("Completes the email sign-in process using a verification code.")
             .Produces<TokenDto>(StatusCodes.Status200OK)
@@ -77,4 +78,4 @@ public static class CompleteEmailSignInEndpoint
     }
 }
 
-public record CompleteEmailSignInRequest(string Email, string Code);
+public sealed record CompleteEmailSignInRequest(string Email, string Code);

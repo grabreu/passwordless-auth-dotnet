@@ -3,7 +3,7 @@
 [![pipeline](https://github.com/grabreu/passwordless-auth-dotnet/actions/workflows/pipeline.yml/badge.svg?branch=main)](https://github.com/grabreu/passwordless-auth-dotnet/actions/workflows/pipeline.yml)
 [![License](https://img.shields.io/github/license/grabreu/passwordless-auth-dotnet)](LICENSE)
 
-Spike: passwordless authentication in .NET. Built so far: Identity with SQL Server and the e-mail sending flow (console only). Planned: e-mail code sign-in and Google sign-in.
+Spike: passwordless authentication in .NET. E-mail code sign-in with JWT is built; Google sign-in is planned.
 
 Docs: [`adr`](docs/adr), [`runbooks`](docs/runbooks).
 
@@ -11,8 +11,16 @@ Docs: [`adr`](docs/adr), [`runbooks`](docs/runbooks).
 
 Requires the .NET SDK in [`global.json`](global.json) and SQL Server LocalDB (installed with Visual Studio).
 
+Once:
+
 ```bash
 dotnet tool restore
+dotnet user-secrets set "Jwt:SigningKey" "<random string, at least 32 characters>" --project src/Sandbox.Api
+```
+
+Then:
+
+```bash
 dotnet run --project src/Sandbox.Api
 ```
 
