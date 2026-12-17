@@ -1,0 +1,26 @@
+name: Pipeline
+
+on:
+  pull_request:
+    paths:
+      - "**"
+      - "!**/*.md"
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pipeline-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: Build
+
+    uses: grabreu/workflows/.github/workflows/dotnet-build.yml@c5c36fea3fdd49d466f94c2d25cc41f5de6f1080
+    with:
+      working-directory: .

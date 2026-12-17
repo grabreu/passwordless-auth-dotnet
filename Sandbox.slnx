@@ -1,0 +1,19 @@
+<Solution>
+  <Folder Name="/Email Module/">
+    <Project Path="src/Sandbox.Email/Sandbox.Email.csproj" />
+    <Project Path="tests/Sandbox.Email.Tests/Sandbox.Email.Tests.csproj" />
+  </Folder>
+  <Folder Name="/Users Module/">
+    <Project Path="src/Sandbox.Users.Contracts/Sandbox.Users.Contracts.csproj" />
+    <Project Path="src/Sandbox.Users/Sandbox.Users.csproj" />
+    <Project Path="tests/Sandbox.Users.Tests/Sandbox.Users.Tests.csproj" />
+  </Folder>
+  <Folder Name="/_Host/">
+    <Project Path="src/Sandbox.Api/Sandbox.Api.csproj" />
+    <Project Path="tests/Sandbox.Api.Tests/Sandbox.Api.Tests.csproj" />
+  </Folder>
+  <Folder Name="/__Solution Items/">
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+  </Folder>
+</Solution>
