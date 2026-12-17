@@ -1,12 +1,42 @@
+using Mediator;
+using Sandbox.Api;
+using Sandbox.Email;
+using Sandbox.Users.Contracts.Events;
+using Serilog;
+
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddOpenApi();
+builder.Services.AddSerilog((services, logger) => logger
+    .ReadFrom.Configuration(builder.Configuration)
+    .ReadFrom.Services(services));
+
+builder.Services.AddProblemDetails();
+builder.Services.AddHealthChecks();
+builder.Services.AddApiDocumentation();
+
+builder.Services.AddMediator(options =>
+{
+    options.ServiceLifetime = ServiceLifetime.Scoped;
+});
+
+builder.AddEmailModule();
 
 var app = builder.Build();
 
+app.UseRequestLogging();
+app.UseExceptionHandler();
+app.UseStatusCodePages();
+
+app.MapApiDocumentation();
+app.MapHealthEndpoints();
+
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
+    app.MapPost("/dev/email-sign-in", async (string email, IPublisher publisher, CancellationToken cancellationToken) =>
+    {
+        await publisher.Publish(new EmailSignInStartedEvent(email, "123456"), cancellationToken);
+        return Results.Accepted();
+    });
 }
 
 await app.RunAsync();

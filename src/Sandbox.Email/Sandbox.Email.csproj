@@ -1,2 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Sandbox.Users.Contracts\Sandbox.Users.Contracts.csproj" />
+  </ItemGroup>
+
 </Project>
