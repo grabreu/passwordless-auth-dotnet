@@ -1,4 +1,4 @@
-﻿namespace Sandbox.Users.Tests;
+namespace Sandbox.Users.Tests;
 
 public class UnitTest1
 {

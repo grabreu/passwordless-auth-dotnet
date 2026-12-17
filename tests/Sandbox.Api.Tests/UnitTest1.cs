@@ -1,4 +1,4 @@
-﻿namespace Sandbox.Api.Tests;
+namespace Sandbox.Api.Tests;
 
 public class UnitTest1
 {
