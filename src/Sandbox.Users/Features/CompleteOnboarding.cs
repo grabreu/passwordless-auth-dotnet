@@ -31,7 +31,7 @@ public sealed class CompleteOnboardingHandler(UserManager<ApplicationUser> userM
 
         if (user is null)
         {
-            return Result.NotFound("We could not find your account. Sign in again and try again.");
+            return Result.Unauthorized("We could not find your account. Sign in again and try again.");
         }
 
         if (user.OnboardedAt is not null)
@@ -61,7 +61,6 @@ public static class CompleteOnboardingEndpoint
             .Produces(StatusCodes.Status204NoContent)
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status401Unauthorized)
-            .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status409Conflict)
             .RequireAuthorization();
     }

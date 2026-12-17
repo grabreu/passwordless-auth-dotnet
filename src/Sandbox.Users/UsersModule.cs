@@ -51,6 +51,7 @@ public static class UsersModule
         endpoints.MapStartEmailSignInEndpoint();
         endpoints.MapCompleteEmailSignInEndpoint();
         endpoints.MapCompleteOnboardingEndpoint();
+        endpoints.MapGetCurrentUserEndpoint();
 
         return endpoints;
     }
