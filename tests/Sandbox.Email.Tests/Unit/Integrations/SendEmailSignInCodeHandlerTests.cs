@@ -1,18 +1,19 @@
 using NSubstitute;
 using Sandbox.Email.Integrations;
+using Sandbox.Email.Services;
 using Sandbox.Users.Contracts.Events;
 
 namespace Sandbox.Email.Tests.Unit.Integrations;
 
 public class SendEmailSignInCodeHandlerTests
 {
-    private readonly IEmailSender _emailSender;
+    private readonly IEmailDispatcher _dispatcher;
     private readonly SendEmailSignInCodeHandler _handler;
 
     public SendEmailSignInCodeHandlerTests()
     {
-        _emailSender = Substitute.For<IEmailSender>();
-        _handler = new SendEmailSignInCodeHandler(_emailSender);
+        _dispatcher = Substitute.For<IEmailDispatcher>();
+        _handler = new SendEmailSignInCodeHandler(_dispatcher);
     }
 
     [Fact]
@@ -22,7 +23,7 @@ public class SendEmailSignInCodeHandlerTests
 
         await _handler.Handle(notification, TestContext.Current.CancellationToken);
 
-        await _emailSender.Received(1).SendAsync(
+        await _dispatcher.Received(1).SendAsync(
             Arg.Is<EmailMessage>(m => m.To == notification.Email && m.HtmlBody.Contains(notification.Code)),
             Arg.Any<CancellationToken>());
     }

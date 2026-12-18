@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
 using System.Text.RegularExpressions;
 using NSubstitute;
-using Sandbox.Email;
+using Sandbox.Email.Services;
 
 namespace Sandbox.Api.Tests.Subcutaneous.TestSupport;
 

@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Sandbox.Api.OpenApi;
-using Sandbox.Users;
+using Sandbox.Users.Services;
 using Scalar.AspNetCore;
 using Serilog;
 using Serilog.Events;

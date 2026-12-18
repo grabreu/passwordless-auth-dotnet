@@ -13,7 +13,6 @@ public sealed class UsersDbContext(DbContextOptions<UsersDbContext> options) : I
         base.OnModelCreating(builder);
 
         builder.HasDefaultSchema(Schema);
-
         builder.ApplyConfigurationsFromAssembly(typeof(UsersDbContext).Assembly);
     }
 }

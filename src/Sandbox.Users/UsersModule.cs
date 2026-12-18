@@ -18,10 +18,9 @@ public static class UsersModule
     public static IHostApplicationBuilder AddUsersModule(this IHostApplicationBuilder builder)
     {
         var services = builder.Services;
-        var connectionString = builder.Configuration.GetConnectionString("SqlServer");
 
         services.AddDbContext<UsersDbContext>(options => options.UseSqlServer(
-            connectionString,
+            builder.Configuration.GetConnectionString("SqlServer"),
             sql => sql
                 .MigrationsHistoryTable(HistoryRepository.DefaultTableName, UsersDbContext.Schema)
                 .EnableRetryOnFailure()));

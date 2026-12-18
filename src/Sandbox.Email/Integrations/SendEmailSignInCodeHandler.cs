@@ -1,9 +1,10 @@
 using Mediator;
+using Sandbox.Email.Services;
 using Sandbox.Users.Contracts.Events;
 
 namespace Sandbox.Email.Integrations;
 
-public sealed class SendEmailSignInCodeHandler(IEmailSender emailSender) : INotificationHandler<EmailSignInStartedEvent>
+public sealed class SendEmailSignInCodeHandler(IEmailDispatcher dispatcher) : INotificationHandler<EmailSignInStartedEvent>
 {
     public async ValueTask Handle(EmailSignInStartedEvent notification, CancellationToken cancellationToken)
     {
@@ -12,6 +13,6 @@ public sealed class SendEmailSignInCodeHandler(IEmailSender emailSender) : INoti
             "Your sign-in code",
             $"<p>Your sign-in code is <strong>{notification.Code}</strong>.</p>");
 
-        await emailSender.SendAsync(message, cancellationToken);
+        await dispatcher.SendAsync(message, cancellationToken);
     }
 }

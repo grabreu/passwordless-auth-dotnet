@@ -40,6 +40,7 @@ app.MapUsersModule();
 
 if (app.Environment.IsDevelopment())
 {
+    await app.MigrateEmailModuleAsync();
     await app.MigrateUsersModuleAsync();
 }
 
