@@ -1,5 +1,4 @@
 using NSubstitute;
-using Sandbox.Email;
 using Sandbox.Email.Integrations;
 using Sandbox.Users.Contracts.Events;
 
@@ -19,13 +18,10 @@ public class SendEmailSignInCodeHandlerTests
     [Fact]
     public async Task SendsTheCodeToTheRequestedAddress()
     {
-        // Arrange
         var notification = new EmailSignInStartedEvent("ana@example.com", "123456");
 
-        // Act
         await _handler.Handle(notification, TestContext.Current.CancellationToken);
 
-        // Assert
         await _emailSender.Received(1).SendAsync(
             Arg.Is<EmailMessage>(m => m.To == notification.Email && m.HtmlBody.Contains(notification.Code)),
             Arg.Any<CancellationToken>());

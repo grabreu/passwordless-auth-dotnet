@@ -32,7 +32,11 @@ public class StartEmailSignInTests(UsersModuleFixture fixture)
         user.EmailConfirmed.ShouldBeFalse();
 
         var @event = events.Of<EmailSignInStartedEvent>().Single(e => e.Email == email);
-        var isCodeValid = await userManager.VerifyUserTokenAsync(user, TokenOptions.DefaultEmailProvider, StartEmailSignInHandler.Purpose, @event.Code);
+        var isCodeValid = await userManager.VerifyUserTokenAsync(
+            user,
+            TokenOptions.DefaultEmailProvider,
+            StartEmailSignInHandler.Purpose,
+            @event.Code);
         isCodeValid.ShouldBeTrue();
     }
 
@@ -55,7 +59,11 @@ public class StartEmailSignInTests(UsersModuleFixture fixture)
         result.IsSuccess.ShouldBeTrue();
 
         var @event = events.Of<EmailSignInStartedEvent>().Single(e => e.Email == email);
-        var isCodeValid = await userManager.VerifyUserTokenAsync(user, TokenOptions.DefaultEmailProvider, StartEmailSignInHandler.Purpose, @event.Code);
+        var isCodeValid = await userManager.VerifyUserTokenAsync(
+            user,
+            TokenOptions.DefaultEmailProvider,
+            StartEmailSignInHandler.Purpose,
+            @event.Code);
         isCodeValid.ShouldBeTrue();
     }
 }

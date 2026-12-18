@@ -16,11 +16,11 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Using Include="Xunit" />
+    <ProjectReference Include="..\..\src\Sandbox.Email\Sandbox.Email.csproj" />
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Sandbox.Email\Sandbox.Email.csproj" />
+    <Using Include="Xunit" />
   </ItemGroup>
 
 </Project>

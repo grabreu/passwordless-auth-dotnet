@@ -19,7 +19,13 @@ public class GetCurrentUserTests(UsersModuleFixture fixture)
         var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
 
         var email = $"{Guid.CreateVersion7()}@example.com";
-        var user = new ApplicationUser { UserName = email, Email = email, DisplayName = "Gabriel", OnboardedAt = DateTimeOffset.UtcNow };
+        var user = new ApplicationUser
+        {
+            UserName = email,
+            Email = email,
+            DisplayName = "Gabriel",
+            OnboardedAt = DateTimeOffset.UtcNow
+        };
         await userManager.CreateAsync(user);
 
         var result = await handler.Handle(

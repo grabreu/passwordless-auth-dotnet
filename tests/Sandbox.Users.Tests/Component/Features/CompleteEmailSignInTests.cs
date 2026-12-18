@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
 using Sandbox.Users.Domain;
 using Sandbox.Users.Features;
+using Sandbox.Users.Persistence;
 using Sandbox.Users.Tests.Component.TestSupport;
 using Shouldly;
 
@@ -17,6 +18,7 @@ public class CompleteEmailSignInTests(UsersModuleFixture fixture)
         using var scope = fixture.CreateScope();
         var handler = scope.ServiceProvider.GetRequiredService<CompleteEmailSignInHandler>();
         var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+        var context = scope.ServiceProvider.GetRequiredService<UsersDbContext>();
 
         var email = $"{Guid.CreateVersion7()}@example.com";
         var user = new ApplicationUser { UserName = email, Email = email };
@@ -34,8 +36,8 @@ public class CompleteEmailSignInTests(UsersModuleFixture fixture)
         result.IsSuccess.ShouldBeTrue();
         result.Value.AccessToken.ShouldNotBeNullOrWhiteSpace();
 
-        var isEmailConfirmed = await userManager.IsEmailConfirmedAsync(user);
-        isEmailConfirmed.ShouldBeTrue();
+        await context.Entry(user).ReloadAsync(TestContext.Current.CancellationToken);
+        user.EmailConfirmed.ShouldBeTrue();
     }
 
     [Fact]
@@ -44,6 +46,7 @@ public class CompleteEmailSignInTests(UsersModuleFixture fixture)
         using var scope = fixture.CreateScope();
         var handler = scope.ServiceProvider.GetRequiredService<CompleteEmailSignInHandler>();
         var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+        var context = scope.ServiceProvider.GetRequiredService<UsersDbContext>();
 
         var email = $"{Guid.CreateVersion7()}@example.com";
         var user = new ApplicationUser { UserName = email, Email = email };
@@ -67,8 +70,8 @@ public class CompleteEmailSignInTests(UsersModuleFixture fixture)
         wrongResult.IsError.ShouldBeTrue();
         result.IsSuccess.ShouldBeTrue();
 
-        var accessFailedCount = await userManager.GetAccessFailedCountAsync(user);
-        accessFailedCount.ShouldBe(0);
+        await context.Entry(user).ReloadAsync(TestContext.Current.CancellationToken);
+        user.AccessFailedCount.ShouldBe(0);
     }
 
     [Fact]
@@ -77,8 +80,10 @@ public class CompleteEmailSignInTests(UsersModuleFixture fixture)
         using var scope = fixture.CreateScope();
         var handler = scope.ServiceProvider.GetRequiredService<CompleteEmailSignInHandler>();
 
+        var email = $"{Guid.CreateVersion7()}@example.com";
+
         var result = await handler.Handle(
-            new CompleteEmailSignInCommand($"{Guid.CreateVersion7()}@example.com", "123456"),
+            new CompleteEmailSignInCommand(email, "123456"),
             TestContext.Current.CancellationToken);
 
         result.IsError.ShouldBeTrue();
@@ -101,13 +106,10 @@ public class CompleteEmailSignInTests(UsersModuleFixture fixture)
             TokenOptions.DefaultEmailProvider,
             StartEmailSignInHandler.Purpose);
 
-        var firstResult = await handler.Handle(
-            new CompleteEmailSignInCommand(email, code),
-            TestContext.Current.CancellationToken);
+        var command = new CompleteEmailSignInCommand(email, code);
 
-        var secondResult = await handler.Handle(
-            new CompleteEmailSignInCommand(email, code),
-            TestContext.Current.CancellationToken);
+        var firstResult = await handler.Handle(command, TestContext.Current.CancellationToken);
+        var secondResult = await handler.Handle(command, TestContext.Current.CancellationToken);
 
         firstResult.IsSuccess.ShouldBeTrue();
         secondResult.IsError.ShouldBeTrue();
