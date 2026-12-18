@@ -1,6 +1,5 @@
 using System.Collections.Concurrent;
 using System.Text.RegularExpressions;
-using Mediator;
 using NSubstitute;
 using Sandbox.Email;
 
@@ -20,7 +19,7 @@ public sealed partial class EmailInbox
 
     public string CodeSentTo(string email)
     {
-        var message = _messages.Single(m => m.To == email);
+        var message = _messages.Last(m => m.To == email);
         return CodeRegex().Match(message.HtmlBody).Value;
     }
 
