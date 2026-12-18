@@ -9,10 +9,13 @@ public static class EmailModule
     {
         var services = builder.Services;
 
-        if (builder.Environment.IsDevelopment())
-        {
-            services.AddSingleton<IEmailSender, ConsoleEmailSender>();
-        }
+        services
+            .AddOptions<EmailOptions>()
+            .BindConfiguration(EmailOptions.SectionName)
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+
+        services.AddSingleton<IEmailSender, SmtpEmailSender>();
 
         return builder;
     }

@@ -12,7 +12,7 @@ Spike: passwordless authentication in .NET. E-mail code sign-in with JWT is buil
 | `src/Sandbox.Api`             | API host                            | ASP.NET Core                               |
 | `src/Sandbox.Users`           | Sign-in and users                   | ASP.NET Core Identity, EF Core, SQL Server |
 | `src/Sandbox.Users.Contracts` | Events other modules may use        | .NET                                       |
-| `src/Sandbox.Email`           | E-mail sending                      | .NET                                       |
+| `src/Sandbox.Email`           | E-mail sending                      | MailKit (SMTP)                             |
 | `tests`                       | One per module, one for the API     | xUnit                                      |
 | `docs/adr`                    | Decision records                    | Markdown                                   |
 | `docs/runbooks`               | Manual procedures                   | Markdown                                   |
