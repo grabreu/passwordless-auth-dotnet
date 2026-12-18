@@ -24,10 +24,7 @@ public class SmtpEmailSenderTests
 
         var sender = new SmtpEmailSender(options);
 
-        using var api = new HttpClient
-        {
-            BaseAddress = new Uri(mailpit.GetWebAddress())
-        };
+        using var api = new HttpClient { BaseAddress = new Uri(mailpit.GetWebAddress()) };
 
         var email = $"{Guid.CreateVersion7()}@example.com";
 
