@@ -2,10 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using NSubstitute;
-using Sandbox.Email.Domain;
-using Sandbox.Email.Domain.Exceptions;
-using Sandbox.Email.Persistence;
-using Sandbox.Email.Services;
+using Sandbox.Email.Data;
 using Shouldly;
 using Testcontainers.MsSql;
 
@@ -40,7 +37,7 @@ public class EmailDispatcherTests
 
         await dispatcher.SendAsync(message, TestContext.Current.CancellationToken);
 
-        await Should.ThrowAsync<DailyEmailLimitReachedException>(
+        await Should.ThrowAsync<EmailUnavailableException>(
             () => dispatcher.SendAsync(message, TestContext.Current.CancellationToken));
 
         await sender.Received(1).SendAsync(message, Arg.Any<CancellationToken>());

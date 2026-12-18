@@ -1,15 +1,15 @@
 using Desfecho;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
-using Sandbox.Users.Domain;
 using Sandbox.Users.Features;
+using Sandbox.Users.Identity;
 using Sandbox.Users.Tests.Component.TestSupport;
 using Shouldly;
 
 namespace Sandbox.Users.Tests.Component.Features;
 
 [Collection(nameof(ComponentCollectionFixture))]
-public class GetCurrentUserTests(UsersModuleFixture fixture)
+public class GetCurrentUserTests(UsersComponentFixture fixture)
 {
     [Fact]
     public async Task GettingTheCurrentUserReturnsTheirDetails()

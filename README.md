@@ -23,12 +23,12 @@ Then:
 
 ```bash
 docker compose up -d --wait
+dotnet ef database update -c UsersDbContext -p src/Sandbox.Users -s src/Sandbox.Api
+dotnet ef database update -c EmailDbContext -p src/Sandbox.Email -s src/Sandbox.Api
 dotnet run --project src/Sandbox.Api
 ```
 
-In Development the API applies migrations on startup.
-
-At most 50 e-mails are sent per UTC day (`Email:DailyLimit`). Past the limit, the sign-in request fails.
+At most 50 e-mails are sent per UTC day (`Email:DailyLimit`). Past the limit, the sign-in request returns `503`.
 
 API reference: <http://localhost:5115>. E-mails sent locally: <http://localhost:8025>.
 

@@ -1,30 +1,44 @@
 using FluentValidation;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
-using Sandbox.Users.Domain;
-using Sandbox.Users.Features;
-using Sandbox.Users.Persistence;
-using Sandbox.Users.Services;
+using Sandbox.Users.Data;
+using Sandbox.Users.Identity;
+using Sandbox.Users.Jwt;
 
 namespace Sandbox.Users;
 
 public static class UsersModule
 {
-    public static IHostApplicationBuilder AddUsersModule(this IHostApplicationBuilder builder)
+    public static IServiceCollection AddUsersModule(this IServiceCollection services)
     {
-        var services = builder.Services;
+        services.AddData();
+        services.AddUsersIdentity();
+        services.AddJwt();
+        services.AddValidatorsFromAssembly(typeof(UsersModule).Assembly);
 
-        services.AddDbContext<UsersDbContext>(options => options.UseSqlServer(
-            builder.Configuration.GetConnectionString("SqlServer"),
-            sql => sql
-                .MigrationsHistoryTable(HistoryRepository.DefaultTableName, UsersDbContext.Schema)
-                .EnableRetryOnFailure()));
+        return services;
+    }
 
+    private static void AddData(this IServiceCollection services)
+    {
+        services.AddDbContext<UsersDbContext>((provider, options) =>
+        {
+            var configuration = provider.GetRequiredService<IConfiguration>();
+            var connectionString = configuration.GetConnectionString("SqlServer");
+
+            options.UseSqlServer(connectionString, sql =>
+            {
+                sql.MigrationsHistoryTable(HistoryRepository.DefaultTableName, UsersDbContext.Schema);
+                sql.EnableRetryOnFailure();
+            });
+        });
+    }
+
+    private static void AddUsersIdentity(this IServiceCollection services)
+    {
         services
             .AddIdentityCore<ApplicationUser>(options =>
             {
@@ -33,35 +47,16 @@ public static class UsersModule
             })
             .AddEntityFrameworkStores<UsersDbContext>()
             .AddDefaultTokenProviders();
+    }
 
+    private static void AddJwt(this IServiceCollection services)
+    {
         services
             .AddOptions<JwtOptions>()
             .BindConfiguration(JwtOptions.SectionName)
             .ValidateDataAnnotations()
             .ValidateOnStart();
 
-        services.AddSingleton<ITokenService, TokenService>();
-
-        services.AddValidatorsFromAssembly(typeof(UsersModule).Assembly);
-
-        return builder;
-    }
-
-    public static IEndpointRouteBuilder MapUsersModule(this IEndpointRouteBuilder endpoints)
-    {
-        endpoints.MapStartEmailSignInEndpoint();
-        endpoints.MapCompleteEmailSignInEndpoint();
-        endpoints.MapCompleteOnboardingEndpoint();
-        endpoints.MapGetCurrentUserEndpoint();
-
-        return endpoints;
-    }
-
-    public static async Task MigrateUsersModuleAsync(this IHost host)
-    {
-        await using var scope = host.Services.CreateAsyncScope();
-        var context = scope.ServiceProvider.GetRequiredService<UsersDbContext>();
-
-        await context.Database.MigrateAsync();
+        services.AddSingleton<TokenService>();
     }
 }
