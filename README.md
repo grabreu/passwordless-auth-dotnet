@@ -9,7 +9,7 @@ Docs: [`adr`](docs/adr), [`runbooks`](docs/runbooks).
 
 ## Run
 
-Requires the .NET SDK in [`global.json`](global.json) and SQL Server LocalDB (installed with Visual Studio).
+Requires the .NET SDK in [`global.json`](global.json) and SQL Server LocalDB (installed with Visual Studio). The tests require Docker: they run SQL Server in containers.
 
 Once:
 
@@ -24,7 +24,7 @@ Then:
 dotnet run --project src/Sandbox.Api
 ```
 
-In Development the API applies the Users migrations on startup. Local URL: <http://localhost:5115> (API reference at `/scalar`).
+In Development the API applies the Users migrations on startup and writes e-mails, including the sign-in code, to the console. Local URL: <http://localhost:5115> (API reference at `/scalar`).
 
 ## Commands
 
