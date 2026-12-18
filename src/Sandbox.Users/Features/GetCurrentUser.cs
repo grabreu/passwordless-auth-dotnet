@@ -1,6 +1,5 @@
 using System.Security.Claims;
 using Desfecho;
-using FluentValidation;
 using Mediator;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;

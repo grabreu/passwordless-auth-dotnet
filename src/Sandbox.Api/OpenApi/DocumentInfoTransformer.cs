@@ -11,7 +11,7 @@ public sealed class DocumentInfoTransformer : IOpenApiDocumentTransformer
         {
             Title = "Sandbox API",
             Version = "v1",
-            Description = "Spike: passwordless authentication in .NET with an e-mail code and Google sign-in.",
+            Description = "Spike: passwordless authentication in .NET with an e-mail code.",
             Contact = new OpenApiContact
             {
                 Name = "Gabriel Abreu",
