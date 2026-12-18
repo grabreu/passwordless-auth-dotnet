@@ -3,7 +3,7 @@ using Sandbox.Email;
 using Sandbox.Email.Integrations;
 using Sandbox.Users.Contracts.Events;
 
-namespace Sandbox.UnitTests.Email.Integrations;
+namespace Sandbox.Email.Tests.Unit.Integrations;
 
 public class SendEmailSignInCodeHandlerTests
 {

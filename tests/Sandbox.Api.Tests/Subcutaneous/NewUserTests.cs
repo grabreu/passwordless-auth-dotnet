@@ -1,12 +1,13 @@
 using System.Net;
 using System.Net.Http.Headers;
 using Microsoft.Extensions.DependencyInjection;
-using Sandbox.SubcutaneousTests.TestSupport;
+using Sandbox.Api.Tests.Subcutaneous.TestSupport;
+using Sandbox.Api.Tests.TestSupport;
 using Sandbox.Users.Features;
 using Sandbox.Users.Services;
 using Shouldly;
 
-namespace Sandbox.SubcutaneousTests;
+namespace Sandbox.Api.Tests.Subcutaneous;
 
 [Collection(nameof(SubcutaneousCollectionFixture))]
 public class NewUserTests(SandboxWebApplicationFactory factory)

@@ -2,7 +2,7 @@ using System.Collections.Concurrent;
 using Mediator;
 using NSubstitute;
 
-namespace Sandbox.ComponentTests.TestSupport;
+namespace Sandbox.Users.Tests.Component.TestSupport;
 
 public sealed class PublishedEvents
 {

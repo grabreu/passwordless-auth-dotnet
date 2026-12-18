@@ -1,10 +1,10 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using Sandbox.Users;
+using Sandbox.Users.Features;
 using Testcontainers.MsSql;
 
-namespace Sandbox.ComponentTests.TestSupport;
+namespace Sandbox.Users.Tests.Component.TestSupport;
 
 public sealed class UsersModuleFixture : IAsyncLifetime
 {
@@ -25,8 +25,15 @@ public sealed class UsersModuleFixture : IAsyncLifetime
             ["Jwt:SigningKey"] = "a-test-signing-key-with-at-least-32-characters",
         });
 
+        builder.Services.AddDataProtection();
         builder.Services.AddSingleton(TimeProvider.System);
-        builder.Services.AddMediator(options => options.ServiceLifetime = ServiceLifetime.Scoped);
+        builder.Services.AddSingleton<PublishedEvents>();
+        builder.Services.AddSingleton(sp => sp.GetRequiredService<PublishedEvents>().Publisher);
+
+        builder.Services.AddScoped<StartEmailSignInHandler>();
+        builder.Services.AddScoped<CompleteEmailSignInHandler>();
+        builder.Services.AddScoped<CompleteOnboardingHandler>();
+        builder.Services.AddScoped<GetCurrentUserHandler>();
 
         builder.AddUsersModule();
 

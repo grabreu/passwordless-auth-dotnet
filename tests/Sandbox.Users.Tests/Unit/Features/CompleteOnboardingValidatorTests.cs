@@ -1,7 +1,7 @@
 using FluentValidation.TestHelper;
 using Sandbox.Users.Features;
 
-namespace Sandbox.UnitTests.Users.Features;
+namespace Sandbox.Users.Tests.Unit.Features;
 
 public class CompleteOnboardingValidatorTests
 {

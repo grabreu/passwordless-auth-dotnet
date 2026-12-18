@@ -4,7 +4,7 @@ using Mediator;
 using NSubstitute;
 using Sandbox.Email;
 
-namespace Sandbox.SubcutaneousTests.TestSupport;
+namespace Sandbox.Api.Tests.TestSupport;
 
 public sealed partial class EmailInbox
 {
