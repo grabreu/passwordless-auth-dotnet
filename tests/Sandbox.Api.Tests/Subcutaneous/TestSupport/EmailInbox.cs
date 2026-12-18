@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 using NSubstitute;
 using Sandbox.Email;
 
-namespace Sandbox.Api.Tests.TestSupport;
+namespace Sandbox.Api.Tests.Subcutaneous.TestSupport;
 
 public sealed partial class EmailInbox
 {
