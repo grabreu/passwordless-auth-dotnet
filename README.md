@@ -9,22 +9,26 @@ Docs: [`adr`](docs/adr), [`runbooks`](docs/runbooks).
 
 ## Run
 
-Requires the .NET SDK in [`global.json`](global.json) and SQL Server LocalDB (installed with Visual Studio). The tests require Docker: they run SQL Server in containers.
+Requires the .NET 11 SDK and Docker.
 
-Once:
+Once, after setting the password in `.env` (from `.env.example`):
 
 ```bash
 dotnet tool restore
-dotnet user-secrets set "Jwt:SigningKey" "<random string, at least 32 characters>" --project src/Sandbox.Api
+dotnet user-secrets set "ConnectionStrings:SqlServer" "Server=127.0.0.1;Database=Sandbox;User Id=sa;Password=<password>;TrustServerCertificate=True" -p src/Sandbox.Api
+dotnet user-secrets set "Jwt:SigningKey" "<random string, at least 32 characters>" -p src/Sandbox.Api
 ```
 
 Then:
 
 ```bash
+docker compose up -d --wait
 dotnet run --project src/Sandbox.Api
 ```
 
-In Development the API applies the Users migrations on startup and writes e-mails, including the sign-in code, to the console. Local URL: <http://localhost:5115> (API reference at `/scalar`).
+In Development the API applies migrations on startup.
+
+API reference: <http://localhost:5115>. E-mails sent locally: <http://localhost:8025>.
 
 ## Commands
 
@@ -34,11 +38,11 @@ dotnet format --verify-no-changes
 dotnet build
 dotnet test
 
-# new migration (Users)
-dotnet ef migrations add <Name> --project src/Sandbox.Users --startup-project src/Sandbox.Api --output-dir Persistence/Migrations
+# new migration
+dotnet ef migrations add <Name> -c UsersDbContext -p src/Sandbox.Users -s src/Sandbox.Api
 
 # update packages without major bumps
-dotnet outdated --upgrade --version-lock Major
+dotnet outdated -u -vl Major
 ```
 
 ## Deploy

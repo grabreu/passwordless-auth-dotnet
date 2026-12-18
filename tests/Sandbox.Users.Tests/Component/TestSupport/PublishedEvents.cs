@@ -8,8 +8,6 @@ public sealed class PublishedEvents
 {
     private readonly ConcurrentQueue<INotification> _events = new();
 
-    public IPublisher Publisher { get; }
-
     public PublishedEvents()
     {
         Publisher = Substitute.For<IPublisher>();
@@ -18,6 +16,8 @@ public sealed class PublishedEvents
         Publisher.Publish(Arg.Do<INotification>(_events.Enqueue), Arg.Any<CancellationToken>());
 #pragma warning restore CA2012
     }
+
+    public IPublisher Publisher { get; }
 
     public IEnumerable<T> Of<T>() where T : INotification => _events.OfType<T>();
 }
