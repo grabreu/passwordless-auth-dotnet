@@ -5,10 +5,12 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Routing;
-using Sandbox.Users.Domain;
-using Sandbox.Users.Services;
+using Sandbox.Users.Identity;
+using Sandbox.Users.Jwt;
 
 namespace Sandbox.Users.Features;
+
+public sealed record TokenDto(string AccessToken);
 
 public sealed record CompleteEmailSignInCommand(string Email, string Code) : ICommand<Result<TokenDto>>;
 
@@ -27,7 +29,7 @@ public sealed class CompleteEmailSignInValidator : AbstractValidator<CompleteEma
     }
 }
 
-public sealed class CompleteEmailSignInHandler(UserManager<ApplicationUser> userManager, ITokenService tokenService) : ICommandHandler<CompleteEmailSignInCommand, Result<TokenDto>>
+public sealed class CompleteEmailSignInHandler(UserManager<ApplicationUser> userManager, TokenService tokenService) : ICommandHandler<CompleteEmailSignInCommand, Result<TokenDto>>
 {
     public async ValueTask<Result<TokenDto>> Handle(CompleteEmailSignInCommand command, CancellationToken cancellationToken)
     {
@@ -51,7 +53,7 @@ public sealed class CompleteEmailSignInHandler(UserManager<ApplicationUser> user
 
         await userManager.UpdateSecurityStampAsync(user).ThrowIfFailedAsync();
 
-        return tokenService.GenerateToken(user);
+        return new TokenDto(tokenService.GenerateToken(user));
     }
 }
 

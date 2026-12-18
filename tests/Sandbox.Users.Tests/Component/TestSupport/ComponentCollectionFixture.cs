@@ -1,4 +1,4 @@
 namespace Sandbox.Users.Tests.Component.TestSupport;
 
 [CollectionDefinition(nameof(ComponentCollectionFixture))]
-public sealed class ComponentCollectionFixture : ICollectionFixture<UsersModuleFixture>;
+public sealed class ComponentCollectionFixture : ICollectionFixture<UsersComponentFixture>;

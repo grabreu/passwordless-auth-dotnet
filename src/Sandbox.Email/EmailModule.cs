@@ -2,24 +2,38 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
-using Sandbox.Email.Persistence;
-using Sandbox.Email.Services;
+using Sandbox.Email.Data;
 
 namespace Sandbox.Email;
 
 public static class EmailModule
 {
-    public static IHostApplicationBuilder AddEmailModule(this IHostApplicationBuilder builder)
+    public static IServiceCollection AddEmailModule(this IServiceCollection services)
     {
-        var services = builder.Services;
+        services.AddData();
+        services.AddSending();
+        services.AddExceptionHandler<EmailUnavailableExceptionHandler>();
 
-        services.AddDbContext<EmailDbContext>(options => options.UseSqlServer(
-            builder.Configuration.GetConnectionString("SqlServer"),
-            sql => sql
-                .MigrationsHistoryTable(HistoryRepository.DefaultTableName, EmailDbContext.Schema)
-                .EnableRetryOnFailure()));
+        return services;
+    }
 
+    private static void AddData(this IServiceCollection services)
+    {
+        services.AddDbContext<EmailDbContext>((provider, options) =>
+        {
+            var configuration = provider.GetRequiredService<IConfiguration>();
+            var connectionString = configuration.GetConnectionString("SqlServer");
+
+            options.UseSqlServer(connectionString, sql =>
+            {
+                sql.MigrationsHistoryTable(HistoryRepository.DefaultTableName, EmailDbContext.Schema);
+                sql.EnableRetryOnFailure();
+            });
+        });
+    }
+
+    private static void AddSending(this IServiceCollection services)
+    {
         services
             .AddOptions<EmailOptions>()
             .BindConfiguration(EmailOptions.SectionName)
@@ -27,16 +41,6 @@ public static class EmailModule
             .ValidateOnStart();
 
         services.AddSingleton<IEmailSender, SmtpEmailSender>();
-        services.AddScoped<IEmailDispatcher, EmailDispatcher>();
-
-        return builder;
-    }
-
-    public static async Task MigrateEmailModuleAsync(this IHost host)
-    {
-        await using var scope = host.Services.CreateAsyncScope();
-        var context = scope.ServiceProvider.GetRequiredService<EmailDbContext>();
-
-        await context.Database.MigrateAsync();
+        services.AddScoped<EmailDispatcher>();
     }
 }

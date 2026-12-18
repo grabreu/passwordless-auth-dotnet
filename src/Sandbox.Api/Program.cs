@@ -22,8 +22,8 @@ builder.Services.AddMediator(options =>
     options.PipelineBehaviors = [typeof(ValidationBehavior<,>)];
 });
 
-builder.AddEmailModule();
-builder.AddUsersModule();
+builder.Services.AddEmailModule();
+builder.Services.AddUsersModule();
 
 var app = builder.Build();
 
@@ -36,12 +36,6 @@ app.UseAuthorization();
 app.MapApiDocumentation();
 app.MapHealthEndpoints();
 
-app.MapUsersModule();
-
-if (app.Environment.IsDevelopment())
-{
-    await app.MigrateEmailModuleAsync();
-    await app.MigrateUsersModuleAsync();
-}
+app.MapUsersEndpoints();
 
 await app.RunAsync();

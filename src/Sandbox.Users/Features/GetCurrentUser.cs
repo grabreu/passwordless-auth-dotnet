@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.IdentityModel.JsonWebTokens;
-using Sandbox.Users.Domain;
+using Sandbox.Users.Identity;
 
 namespace Sandbox.Users.Features;
 

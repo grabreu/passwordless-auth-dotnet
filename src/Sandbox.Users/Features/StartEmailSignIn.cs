@@ -6,8 +6,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Routing;
 using Sandbox.Users.Contracts.Events;
-using Sandbox.Users.Domain;
-using Sandbox.Users.Services;
+using Sandbox.Users.Identity;
 
 namespace Sandbox.Users.Features;
 
@@ -63,6 +62,7 @@ public static class StartEmailSignInEndpoint
             .WithDescription("Starts the email sign-in process by sending a sign-in code to the user's email address.")
             .Produces(StatusCodes.Status202Accepted)
             .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status503ServiceUnavailable)
             .AllowAnonymous();
     }
 

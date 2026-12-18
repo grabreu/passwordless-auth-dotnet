@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Sandbox.Api.OpenApi;
-using Sandbox.Users.Services;
+using Sandbox.Users.Jwt;
 using Scalar.AspNetCore;
 using Serilog;
 using Serilog.Events;
@@ -12,85 +12,79 @@ namespace Sandbox.Api;
 
 public static class DependencyInjection
 {
-    extension(IServiceCollection services)
+    public static IServiceCollection AddApiDocumentation(this IServiceCollection services)
     {
-        public IServiceCollection AddApiDocumentation()
+        services.AddOpenApi(options =>
         {
-            services.AddOpenApi(options =>
-            {
-                options.AddDocumentTransformer<DocumentInfoTransformer>();
-                options.AddDocumentTransformer<BearerSecuritySchemeTransformer>();
-                options.AddOperationTransformer<BearerSecurityRequirementTransformer>();
-            });
+            options.AddDocumentTransformer<DocumentInfoTransformer>();
+            options.AddDocumentTransformer<BearerSecuritySchemeTransformer>();
+            options.AddOperationTransformer<BearerSecurityRequirementTransformer>();
+        });
 
-            return services;
-        }
-
-        public IServiceCollection AddJwtBearerAuthentication()
-        {
-            services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
-
-            services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
-                .Configure<IOptions<JwtOptions>>((bearer, options) =>
-                {
-                    var jwt = options.Value;
-
-                    bearer.MapInboundClaims = false;
-                    bearer.TokenValidationParameters = new TokenValidationParameters
-                    {
-                        ValidIssuer = jwt.Issuer,
-                        ValidAudience = jwt.Audience,
-                        IssuerSigningKey = jwt.CreateSecurityKey(),
-                        ValidAlgorithms = [SecurityAlgorithms.HmacSha256],
-                        ClockSkew = TimeSpan.FromSeconds(30),
-                    };
-                });
-
-            services.AddAuthorization();
-
-            return services;
-        }
+        return services;
     }
 
-    extension(WebApplication app)
+    public static IServiceCollection AddJwtBearerAuthentication(this IServiceCollection services)
     {
-        public WebApplication UseRequestLogging()
-        {
-            app.UseSerilogRequestLogging(options =>
+        services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
+
+        services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
+            .Configure<IOptions<JwtOptions>>((bearer, options) =>
             {
-                options.GetLevel = (context, _, exception) => context switch
+                var jwt = options.Value;
+
+                bearer.MapInboundClaims = false;
+                bearer.TokenValidationParameters = new TokenValidationParameters
                 {
-                    _ when exception is not null || context.Response.StatusCode >= 500 => LogEventLevel.Error,
-                    _ when context.Request.Path.StartsWithSegments("/health") => LogEventLevel.Verbose,
-                    _ => LogEventLevel.Information
+                    ValidIssuer = jwt.Issuer,
+                    ValidAudience = jwt.Audience,
+                    IssuerSigningKey = jwt.CreateSecurityKey(),
+                    ValidAlgorithms = [SecurityAlgorithms.HmacSha256],
+                    ClockSkew = TimeSpan.FromSeconds(30),
                 };
             });
 
-            return app;
-        }
+        services.AddAuthorization();
 
-        public WebApplication MapApiDocumentation()
+        return services;
+    }
+
+    public static WebApplication UseRequestLogging(this WebApplication app)
+    {
+        app.UseSerilogRequestLogging(options =>
         {
-            app.MapOpenApi();
-            app.MapScalarApiReference();
-            app.MapGet("/", () => Results.Redirect("/scalar")).ExcludeFromDescription();
+            options.GetLevel = (context, _, exception) => context switch
+            {
+                _ when exception is not null || context.Response.StatusCode >= 500 => LogEventLevel.Error,
+                _ when context.Request.Path.StartsWithSegments("/health") => LogEventLevel.Verbose,
+                _ => LogEventLevel.Information
+            };
+        });
 
-            return app;
-        }
+        return app;
+    }
 
-        public WebApplication MapHealthEndpoints()
+    public static WebApplication MapApiDocumentation(this WebApplication app)
+    {
+        app.MapOpenApi();
+        app.MapScalarApiReference();
+        app.MapGet("/", () => Results.Redirect("/scalar")).ExcludeFromDescription();
+
+        return app;
+    }
+
+    public static WebApplication MapHealthEndpoints(this WebApplication app)
+    {
+        app.MapHealthChecks("/health/live", new HealthCheckOptions
         {
-            app.MapHealthChecks("/health/live", new HealthCheckOptions
-            {
-                Predicate = _ => false
-            });
+            Predicate = _ => false
+        });
 
-            app.MapHealthChecks("/health/ready", new HealthCheckOptions
-            {
-                Predicate = check => check.Tags.Contains("ready")
-            });
+        app.MapHealthChecks("/health/ready", new HealthCheckOptions
+        {
+            Predicate = check => check.Tags.Contains("ready")
+        });
 
-            return app;
-        }
+        return app;
     }
 }
