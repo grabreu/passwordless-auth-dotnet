@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Routing;
 using Sandbox.Users.Contracts.Events;
 using Sandbox.Users.Domain;
+using Sandbox.Users.Services;
 
 namespace Sandbox.Users.Features;
 
@@ -39,7 +40,7 @@ public sealed class StartEmailSignInHandler(UserManager<ApplicationUser> userMan
                 Email = command.Email
             };
 
-            await userManager.CreateAsync(user);
+            await userManager.CreateAsync(user).ThrowIfFailedAsync();
         }
 
         var code = await userManager.GenerateUserTokenAsync(user, TokenOptions.DefaultEmailProvider, Purpose);

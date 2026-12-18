@@ -27,7 +27,11 @@ public static class UsersModule
                 .EnableRetryOnFailure()));
 
         services
-            .AddIdentityCore<ApplicationUser>(options => options.User.RequireUniqueEmail = true)
+            .AddIdentityCore<ApplicationUser>(options =>
+            {
+                options.User.RequireUniqueEmail = true;
+                options.User.AllowedUserNameCharacters = string.Empty;
+            })
             .AddEntityFrameworkStores<UsersDbContext>()
             .AddDefaultTokenProviders();
 
@@ -39,9 +43,7 @@ public static class UsersModule
 
         services.AddSingleton<ITokenService, TokenService>();
 
-        services.AddScoped<IValidator<StartEmailSignInCommand>, StartEmailSignInValidator>();
-        services.AddScoped<IValidator<CompleteEmailSignInCommand>, CompleteEmailSignInValidator>();
-        services.AddScoped<IValidator<CompleteOnboardingCommand>, CompleteOnboardingValidator>();
+        services.AddValidatorsFromAssembly(typeof(UsersModule).Assembly);
 
         return builder;
     }

@@ -40,16 +40,16 @@ public sealed class CompleteEmailSignInHandler(UserManager<ApplicationUser> user
 
         if (!await userManager.VerifyUserTokenAsync(user, TokenOptions.DefaultEmailProvider, StartEmailSignInHandler.Purpose, command.Code))
         {
-            await userManager.AccessFailedAsync(user);
+            await userManager.AccessFailedAsync(user).ThrowIfFailedAsync();
 
             return Result.Unauthorized("The code is invalid or has expired. Request a new code and try again. If you have tried several times, wait a few minutes first.");
         }
 
-        await userManager.ResetAccessFailedCountAsync(user);
+        await userManager.ResetAccessFailedCountAsync(user).ThrowIfFailedAsync();
 
         user.EmailConfirmed = true;
 
-        await userManager.UpdateSecurityStampAsync(user);
+        await userManager.UpdateSecurityStampAsync(user).ThrowIfFailedAsync();
 
         return tokenService.GenerateToken(user);
     }

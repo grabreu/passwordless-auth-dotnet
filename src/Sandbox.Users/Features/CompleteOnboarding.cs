@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Sandbox.Users.Domain;
+using Sandbox.Users.Services;
 
 namespace Sandbox.Users.Features;
 
@@ -42,7 +43,7 @@ public sealed class CompleteOnboardingHandler(UserManager<ApplicationUser> userM
         user.DisplayName = command.DisplayName;
         user.OnboardedAt = timeProvider.GetUtcNow();
 
-        await userManager.UpdateAsync(user);
+        await userManager.UpdateAsync(user).ThrowIfFailedAsync();
 
         return Result.Success();
     }

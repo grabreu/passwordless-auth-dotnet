@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Sandbox.Users.Domain;
-using Sandbox.Users.Persistence.Configurations;
 
 namespace Sandbox.Users.Persistence;
 
@@ -15,6 +14,6 @@ public sealed class UsersDbContext(DbContextOptions<UsersDbContext> options) : I
 
         builder.HasDefaultSchema(Schema);
 
-        builder.ApplyConfiguration(new ApplicationUserConfiguration());
+        builder.ApplyConfigurationsFromAssembly(typeof(UsersDbContext).Assembly);
     }
 }
