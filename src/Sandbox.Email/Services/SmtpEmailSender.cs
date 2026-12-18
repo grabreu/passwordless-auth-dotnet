@@ -3,7 +3,14 @@ using MailKit.Net.Smtp;
 using Microsoft.Extensions.Options;
 using MimeKit;
 
-namespace Sandbox.Email;
+namespace Sandbox.Email.Services;
+
+public sealed record EmailMessage(string To, string Subject, string HtmlBody);
+
+public interface IEmailSender
+{
+    Task SendAsync(EmailMessage message, CancellationToken cancellationToken);
+}
 
 public sealed class SmtpEmailSender(IOptions<EmailOptions> options) : IEmailSender
 {

@@ -14,24 +14,25 @@ public interface ITokenService
 
 public sealed class TokenService(IOptions<JwtOptions> options, TimeProvider timeProvider) : ITokenService
 {
+    private readonly JwtOptions _options = options.Value;
+
     public TokenDto GenerateToken(ApplicationUser user)
     {
-        var jwt = options.Value;
         var now = timeProvider.GetUtcNow().UtcDateTime;
 
         var descriptor = new SecurityTokenDescriptor
         {
-            Issuer = jwt.Issuer,
-            Audience = jwt.Audience,
+            Issuer = _options.Issuer,
+            Audience = _options.Audience,
             IssuedAt = now,
             NotBefore = now,
-            Expires = now.Add(jwt.Lifetime),
+            Expires = now.Add(_options.Lifetime),
             Claims = new Dictionary<string, object>
             {
                 [JwtRegisteredClaimNames.Sub] = user.Id.ToString(),
                 [JwtRegisteredClaimNames.Email] = user.Email!,
             },
-            SigningCredentials = new SigningCredentials(jwt.CreateSecurityKey(), SecurityAlgorithms.HmacSha256),
+            SigningCredentials = new SigningCredentials(_options.CreateSecurityKey(), SecurityAlgorithms.HmacSha256),
         };
 
         return new TokenDto(new JsonWebTokenHandler().CreateToken(descriptor));

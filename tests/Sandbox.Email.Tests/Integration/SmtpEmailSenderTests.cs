@@ -1,5 +1,6 @@
 using MailKit.Security;
 using Microsoft.Extensions.Options;
+using Sandbox.Email.Services;
 using Shouldly;
 using Testcontainers.Mailpit;
 

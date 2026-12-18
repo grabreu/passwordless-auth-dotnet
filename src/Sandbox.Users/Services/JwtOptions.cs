@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Text;
 using Microsoft.IdentityModel.Tokens;
 
-namespace Sandbox.Users;
+namespace Sandbox.Users.Services;
 
 public sealed class JwtOptions
 {

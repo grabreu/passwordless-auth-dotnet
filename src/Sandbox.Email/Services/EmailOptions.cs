@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using MailKit.Security;
 
-namespace Sandbox.Email;
+namespace Sandbox.Email.Services;
 
 public sealed class EmailOptions
 {
@@ -14,4 +14,5 @@ public sealed class EmailOptions
     [Required] public string FromName { get; init; } = string.Empty;
     public string Username { get; init; } = string.Empty;
     public string Password { get; init; } = string.Empty;
+    [Range(0, int.MaxValue)] public int DailyLimit { get; init; } = 50;
 }
